@@ -1,0 +1,274 @@
+/* ── Page states ── */
+.ls-loading,
+.ls-error,
+.ls-ended {
+  min-height: 100vh;
+  background: #0d0d0d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.ls-loading p  { color: #888; font-size: 13px; }
+.ls-error  p   { color: #e53935; font-size: 13px; }
+.ls-ended  p   { color: #fff; font-weight: 700; font-size: 18px; }
+.ls-ended  span{ color: #888; font-size: 13px; }
+
+/* ── Root layout ── */
+.ls-root {
+  display: flex;
+  height: 100vh;
+  background: #0d0d0d;
+  overflow: hidden;
+}
+
+/* ── Left column (video + controls) ── */
+.ls-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Top bar ── */
+.ls-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid #1f1f1f;
+  flex-shrink: 0;
+}
+.ls-topbar-left  { display: flex; align-items: center; gap: 12px; }
+.ls-live-badge {
+  background: #e53935;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+.ls-stream-title { color: #fff; font-weight: 600; font-size: 15px; }
+.ls-stream-meta  { color: #888; font-size: 13px; }
+
+.ls-end-btn {
+  background: #e53935;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ls-leave-btn {
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ── Video area ── */
+.ls-video { flex: 1; overflow: hidden; }
+
+.ls-host-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── Bottom controls ── */
+.ls-controls {
+  border-top: 1px solid #1f1f1f;
+  padding: 8px 0;
+  flex-shrink: 0;
+}
+
+/* ── Spotlight layout ── */
+.ls-spotlight {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #111;
+}
+.ls-host-window {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.ls-host-nametag {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.ls-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e53935;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.ls-waiting {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  font-size: 13px;
+}
+
+/* ── Viewers bar ── */
+.ls-viewers-bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #0a0a0a;
+  overflow-x: auto;
+  flex-shrink: 0;
+  height: 80px;
+  align-items: center;
+}
+.ls-viewer-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  width: 56px;
+}
+.ls-viewer-name {
+  color: #aaa;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 54px;
+  text-align: center;
+}
+
+/* ── Avatar ── */
+.ls-avatar {
+  border-radius: 50%;
+  background: #2a3a5e;
+  color: #7eb3ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── Chat panel ── */
+.ls-chat {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #1f1f1f;
+  background: #0a0a0a;
+}
+.ls-chat-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid #1f1f1f;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.ls-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ls-chat-empty {
+  color: #444;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 20px;
+}
+.ls-chat-msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.ls-chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #1e3a5f;
+  color: #7eb3ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ls-chat-msg-body { flex: 1; min-width: 0; }
+.ls-chat-msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.ls-chat-msg-user { font-size: 12px; font-weight: 600; color: #e0e0e0; }
+.ls-chat-msg-time { font-size: 10px; color: #555; }
+.ls-chat-msg-text {
+  margin: 0;
+  font-size: 13px;
+  color: #ccc;
+  word-break: break-word;
+  line-height: 1.4;
+}
+.ls-chat-input-row {
+  padding: 10px 12px;
+  border-top: 1px solid #1f1f1f;
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ls-chat-input {
+  flex: 1;
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
+.ls-chat-send {
+  background: #e53935;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ls-chat-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

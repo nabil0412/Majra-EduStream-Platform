@@ -1,0 +1,98 @@
+/* ─── EDUCATOR HOME PAGE ─── */
+
+.edu-home-layout {
+  display: block;
+}
+
+.edu-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Stream list */
+
+.stream-list {
+  background: var(--bg-1);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.stream-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.stream-row:last-child {
+  border-bottom: none;
+}
+
+.stream-thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
+  border: 1px solid var(--line-soft);
+  flex-shrink: 0;
+}
+
+.stream-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.stream-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-0);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stream-meta {
+  font-size: 12px;
+  color: var(--fg-2);
+  margin-top: 3px;
+}
+
+.stream-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--fg-2);
+  font-size: 14px;
+}
+
+.stream-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.stream-badge--live {
+  background: var(--danger);
+  color: #fff;
+}
+
+.stream-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+
+.stream-link {
+  padding: 6px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  color: var(--fg-0);
+  text-decoration: none;
+  font-size: 13px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}

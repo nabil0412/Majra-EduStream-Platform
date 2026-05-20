@@ -1,0 +1,6 @@
+PORT=5000
+MONGO_URI=mongodb+srv://sondoszakaria2004:xfq.99ZnPF4m7ng@cluster0.zzo7pfs.mongodb.net/edustream?appName=Cluster0
+JWT_SECRET=edustream_mem2_secret_key
+JWT_REFRESH_SECRET=edustream_mem2_refresh_secret_key
+STREAM_API_KEY=smwtaredsajv
+STREAM_API_SECRET=3sf5sq6crwhut2j8894unsqkv88tp6v784km4xkdpj7tjzrct9gjgrcakkz8xtgy

@@ -1,0 +1,310 @@
+/* ─── RESPONSIVE (all pages) ─── */
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+/* ── Tablet (≤1024px) ── */
+
+@media (max-width: 1024px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat-grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .edu-analytics-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .feed-skeleton-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── Mobile (≤768px) ── */
+
+@media (max-width: 768px) {
+  /* Shared page layout */
+  .page {
+    padding: 16px 16px 40px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .page-title {
+    font-size: 22px;
+  }
+
+  .page-title--sm {
+    font-size: 20px;
+  }
+
+  .stat-grid,
+  .stat-grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  /* Educator home */
+  .edu-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .edu-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .stream-row {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .stream-badge {
+    margin-left: auto;
+  }
+
+  /* Auth */
+  .auth-page {
+    flex-direction: column;
+  }
+
+  .auth-left {
+    display: none;
+  }
+
+  .auth-right {
+    flex: none;
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  .auth-form-wrap {
+    max-width: 100%;
+  }
+
+  /* App shell — stack on mobile; sidebar unpins from fixed */
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    z-index: 20;
+    border-right: none;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .app-sidebar--student,
+  .app-sidebar--educator {
+    width: 100%;
+  }
+
+  .app-main--student,
+  .app-main--educator {
+    margin-left: 0;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .app-topbar {
+    padding: 0 16px;
+    height: 48px;
+    gap: 12px;
+  }
+
+  .app-topbar__name {
+    display: none;
+  }
+
+  /* Home feed */
+  .home-page {
+    padding: 16px;
+  }
+
+  .feed-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feed-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Discover */
+  .edu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-box {
+    max-width: 100%;
+  }
+
+  .results-row {
+    flex-wrap: wrap;
+  }
+
+  /* Live stream */
+  .ls-root {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .ls-main {
+    min-height: 50vh;
+  }
+
+  .ls-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .ls-topbar-left {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ls-stream-title {
+    font-size: 13px;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ls-stream-meta {
+    display: none;
+  }
+
+  .ls-chat {
+    width: 100%;
+    height: 260px;
+    border-left: none;
+    border-top: 1px solid #1f1f1f;
+  }
+
+  /* Educator profile */
+  .prof-body {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 16px 16px;
+    margin-top: -32px;
+    gap: 12px;
+  }
+
+  .prof-identity,
+  .prof-actions {
+    padding-top: 0;
+    width: 100%;
+  }
+
+  .prof-actions {
+    flex-wrap: wrap;
+  }
+
+  .prof-actions .btn {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .prof-stats-row {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .prof-stat {
+    flex-direction: row;
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .prof-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prof-cover {
+    height: 140px;
+  }
+
+  /* Notifications + profile content pages */
+  .content-page {
+    padding: 16px;
+  }
+
+  .content-page__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .notif-feed {
+    padding: 16px;
+  }
+
+  .edu-sub-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .profile-card {
+    padding: 20px;
+  }
+
+  /* Form action rows */
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ── Small mobile (≤480px) ── */
+
+@media (max-width: 480px) {
+  .stat-grid,
+  .stat-grid--3 {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-h2 {
+    font-size: 22px;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .ls-end-btn,
+  .ls-leave-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+}

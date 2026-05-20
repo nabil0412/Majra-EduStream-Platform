@@ -1,0 +1,230 @@
+/* ─── SHARED LAYOUT: Sidebar, Navbar, EducatorLayout ─── */
+
+.main-topbar {
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-border {
+  border-right: 1px solid var(--line);
+}
+
+/* App sidebar — fixed to viewport; isolated from Bootstrap / global link styles */
+.app-shell {
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+  background: var(--bg-1);
+  box-sizing: border-box;
+}
+
+.app-sidebar--student {
+  width: 14rem;
+}
+
+.app-sidebar--educator {
+  width: 15rem;
+}
+
+.app-main--student {
+  margin-left: 14rem;
+  width: calc(100% - 14rem);
+  min-height: 100vh;
+}
+
+.app-main--educator {
+  margin-left: 15rem;
+  width: calc(100% - 15rem);
+  min-height: 100vh;
+}
+
+/* Sidebar link colors — explicit so nothing global can override */
+.app-sidebar a {
+  text-decoration: none;
+}
+
+.app-sidebar--student .sidebar-nav a {
+  color: var(--accent);
+}
+
+.app-sidebar--student .sidebar-nav a:hover,
+.app-sidebar--student .sidebar-nav a:focus {
+  color: var(--accent);
+}
+
+.app-sidebar--student .sidebar-nav a[aria-current="page"] {
+  background: var(--bg-3);
+  color: var(--accent);
+}
+
+.app-sidebar--educator .sidebar-nav a {
+  color: var(--fg-1);
+}
+
+.app-sidebar--educator .sidebar-nav a:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.app-sidebar--educator .sidebar-nav a[aria-current="page"] {
+  background: var(--bg-3);
+  color: var(--accent);
+}
+
+/* Educator sidebar */
+
+.edu-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-0);
+}
+
+.edu-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line-soft);
+}
+
+.edu-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+}
+
+.edu-sidebar__logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.edu-sidebar__logo-play {
+  position: absolute;
+  inset: 6px;
+  background: var(--bg-0);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.edu-sidebar__nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.edu-sidebar__nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--fg-1);
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.edu-sidebar__nav-link:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.edu-sidebar__nav-link--active {
+  background: var(--bg-3);
+  color: var(--accent);
+}
+
+.edu-sidebar__toggle {
+  display: flex;
+  gap: 4px;
+  border-radius: var(--r-md);
+  padding: 4px;
+  background: var(--bg-2);
+}
+
+.edu-sidebar__toggle-btn {
+  flex: 1;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--fg-2);
+  background: transparent;
+  text-decoration: none;
+  display: block;
+  transition: background-color 0.15s;
+}
+
+.edu-sidebar__toggle-btn:hover:not(.edu-sidebar__toggle-btn--active) {
+  background: var(--bg-3);
+}
+
+.edu-sidebar__toggle-btn--active {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+/* Educator topbar */
+
+.edu-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 28px;
+  height: 56px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-0);
+  flex-shrink: 0;
+}
+
+.edu-topbar__avatar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--fg-0);
+}
+
+.edu-topbar__initials {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent-bg);
+  color: var(--accent);
+}

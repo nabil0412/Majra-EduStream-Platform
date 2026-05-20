@@ -1,0 +1,63 @@
+/* ─── NOTIFICATIONS PAGE ─── */
+
+.notif-page {
+  padding: 40px 16px;
+  background: var(--bg-0);
+  min-height: 100vh;
+}
+
+.notif-feed {
+  background: var(--bg-1);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  border: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.notif-item {
+  background: var(--bg-2);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: background 0.15s;
+}
+
+.notif-item--clickable {
+  cursor: pointer;
+}
+
+.notif-item--clickable:hover {
+  background: var(--bg-3);
+}
+
+.notif-item--unread {
+  border-left: 3px solid var(--accent);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.edu-sub-row {
+  background: var(--bg-2);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
