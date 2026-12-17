@@ -1,14 +1,12 @@
 console.log('Starting server...');
 import dotenv from 'dotenv';
-dotenv.config();
-
-import dns from 'dns';
-dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
+import path from 'node:path';
+dotenv.config({ path: [path.resolve(__dirname, '../.env.postgres.local'), path.resolve(__dirname, '../.env')] });
 
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import mongoose from 'mongoose';
+import { getPostgresPool } from './database/postgres';
 
 import authRoutes from './routes/auth.routes';
 import educatorDashboardRoutes from './routes/educator-dashboard.routes';
@@ -40,15 +38,13 @@ app.get('/', (_req, res) => {
   res.json({ message: 'EduStream API is running' });
 });
 
-// Connect to MongoDB and start server
-mongoose
-  .connect(process.env.MONGO_URI as string)
+getPostgresPool().query('SELECT 1')
   .then(() => {
-    console.log('Connected to MongoDB');
+    console.log('Connected to PostgreSQL');
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
   })
   .catch((err) => {
-    console.error('MongoDB connection error:', err);
+    console.error('Database connection error:', err);
   });

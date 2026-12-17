@@ -6,7 +6,14 @@
   "scripts": {
     "dev": "nodemon --exec tsx src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "db:local": "node scripts/local-postgres.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:check": "node scripts/check-schema.mjs",
+    "test:auth": "tsx scripts/check-auth.ts",
+    "test:profiles": "tsx scripts/check-profiles.ts",
+    "test:streams": "tsx scripts/check-streams.ts",
+    "db:seed": "node scripts/seed.mjs"
   },
   "keywords": [],
   "author": "",
@@ -20,7 +27,7 @@
     "express": "^5.2.1",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.6.2"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -28,6 +35,8 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.6.2",
+    "@types/pg": "^8.23.1",
+    "embedded-postgres": "^17.12.0-beta.19",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",

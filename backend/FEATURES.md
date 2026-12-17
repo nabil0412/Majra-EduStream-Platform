@@ -1,5 +1,8 @@
 # Member 2 — Backend Features
 
+> Historical MongoDB implementation notes. The backend has been migrated to
+> PostgreSQL; see POSTGRESQL.md and migrations/ for the current database setup.
+
 ---
 
 ## Architecture

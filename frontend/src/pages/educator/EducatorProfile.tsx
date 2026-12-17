@@ -18,6 +18,7 @@ interface Stream {
   viewers?: number;
   isLive?: boolean;
   isCompleted?: boolean;
+  isCancelled?: boolean;
   thumbnail?: string;
 }
 
@@ -91,7 +92,7 @@ export default function EducatorProfile() {
   }, [educatorId]);
 
   const now = new Date();
-  const upcoming = streams.filter(s => !s.isCompleted && new Date(s.scheduledAt ?? 0) >= now);
+  const upcoming = streams.filter(s => !s.isCompleted && !s.isCancelled && new Date(s.scheduledAt ?? 0) >= now);
   const past     = streams.filter(s => s.isCompleted);
 
   const handleImageUpload = async (

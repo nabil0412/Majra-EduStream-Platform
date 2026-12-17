@@ -1,7 +1,8 @@
 import { Response } from 'express';
-import User from '../models/user.model';
-import Educator from '../models/educator.model';
 import * as notificationRepo from '../repositories/notification.repository';
+import * as educatorsService from './educators.service';
+import * as userRepo from '../repositories/user.repository';
+import * as followRepo from '../repositories/follow.repository';
 
 const clients = new Map<string, Response>();
 
@@ -21,28 +22,21 @@ export const sendNotificationToUser = (userId: string, notification: object) => 
 };
 
 export const subscribeToEducator = async (studentId: string, educatorId: string) => {
-  const student = await User.findById(studentId);
-  if (!student) throw new Error('Student not found');
-
-  const alreadyFollowing = student.followedEducators?.some((id) => id.toString() === educatorId);
-  if (alreadyFollowing) throw new Error('Already subscribed to this educator');
-
-  await User.findByIdAndUpdate(studentId, { $push: { followedEducators: educatorId } });
+  // Legacy in-app subscription routes share the same follow relationship.
+  // They do not opt the student into email alerts.
+  await educatorsService.followEducator(educatorId, studentId);
   return { message: 'Subscribed successfully' };
 };
 
 export const unsubscribeFromEducator = async (studentId: string, educatorId: string) => {
-  const student = await User.findById(studentId);
-  if (!student) throw new Error('Student not found');
-
-  await User.findByIdAndUpdate(studentId, { $pull: { followedEducators: educatorId } });
+  await educatorsService.unfollowEducator(educatorId, studentId);
   return { message: 'Unsubscribed successfully' };
 };
 
 export const getSubscribedEducators = async (studentId: string) => {
-  const student = await User.findById(studentId).populate('followedEducators', 'name email');
+  const student = await userRepo.findUserById(studentId);
   if (!student) throw new Error('Student not found');
-  return (student.followedEducators || []).filter(Boolean);
+  return followRepo.findFollowedEducators(studentId);
 };
 
 /**
@@ -57,32 +51,14 @@ export const notifyFollowersStreamStarted = async (params: {
 }) => {
   const { educatorId, streamId, streamTitle } = params;
   try {
-    const [educator, followers] = await Promise.all([
-      Educator.findById(educatorId).select('name'),
-      User.find({ followedEducators: educatorId }).select('_id'),
-    ]);
-    if (!followers.length) return;
-
-    const educatorName = educator?.name ?? 'An educator';
-    const docs = followers.map(f => ({
-      recipient: f._id,
-      educator: educatorId,
-      stream: streamId,
-      type: 'stream-started' as const,
-      title: `${educatorName} is live`,
-      message: `${educatorName} just started streaming: "${streamTitle}"`,
-      read: false,
-    }));
-
-    await notificationRepo.insertManyNotifications(docs);
-
-    for (const f of followers) {
-      sendNotificationToUser(f._id.toString(), {
+    const notifications = await notificationRepo.notifyFollowersForStream(streamId);
+    for (const notification of notifications) {
+      sendNotificationToUser(notification.recipient, {
         type: 'stream-started',
         educatorId,
         streamId,
-        title: `${educatorName} is live`,
-        message: `${educatorName} just started streaming: "${streamTitle}"`,
+        title: notification.title,
+        message: notification.message,
       });
     }
   } catch (err) {

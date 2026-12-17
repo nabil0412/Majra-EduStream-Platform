@@ -34,6 +34,7 @@ interface Stream {
   isUpcoming?: boolean;
   isLive?: boolean;
   isCompleted?: boolean;
+  isCancelled?: boolean;
   thumbnail?: string;
 }
 interface StatsTrends {
@@ -61,7 +62,7 @@ export default function EducatorHome() {
       setStats(s);
       const now = new Date();
       const all: Stream[] = Array.isArray(streams) ? streams : [];
-      setUpcoming(all.filter(s => !s.isCompleted && new Date(s.scheduledAt ?? s.date ?? 0) >= now));
+      setUpcoming(all.filter(s => !s.isCompleted && !s.isCancelled && new Date(s.scheduledAt ?? s.date ?? 0) >= now));
       setRecent(all.filter(s => s.isCompleted));
     });
   };
