@@ -2,6 +2,11 @@ import { Request, Response } from 'express';
 import * as authService from '../services/auth.service';
 
 const CLIENT_ERRORS = new Set([
+  'Name is required',
+  'Interests must be a list of strings',
+  'avatar must be a string',
+  'bio must be a string',
+  'subject must be a string',
   'Invalid email format',
   'Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character',
   'Email already in use',

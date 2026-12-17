@@ -79,7 +79,7 @@ export const generateStreamToken = (streamUserId: string): string | null => {
 /**
  * Creates the Stream Video call and goes live.
  * Call type 'livestream' — educator is host, students join as viewers.
- * Uses the stream's MongoDB _id as the call id.
+ * Uses the stream's UUID as the call id.
  */
 export const startCall = async (callId: string, educatorUserId: string) => {
   const client = getClient();
@@ -95,4 +95,9 @@ export const startCall = async (callId: string, educatorUserId: string) => {
 export const endCall = async (callId: string) => {
   const client = getClient();
   await client.video.call('livestream', callId).end();
+};
+
+// Keep the external SDK boundary replaceable for local integration tests.
+export const streamVideoGateway = {
+  isStreamConfigured, provisionStreamUser, generateStreamToken, startCall, endCall,
 };

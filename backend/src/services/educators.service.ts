@@ -1,63 +1,38 @@
-import mongoose from 'mongoose';
 import * as educatorRepo from '../repositories/educator.repository';
 import * as userRepo from '../repositories/user.repository';
+import * as followRepo from '../repositories/follow.repository';
+import { validateOptionalText } from '../utils/validation.utils';
 
 export const getEducatorProfile = async (id: string) => {
   const educator = await educatorRepo.findEducatorById(id);
-  if (!educator) {
-    throw new Error('Educator not found');
-  }
+  if (!educator) throw new Error('Educator not found');
   return educator;
 };
 
-export const updateEducatorProfile = async (
-  id: string,
-  updates: {
-    name?: string;
-    bio?: string;
-    avatar?: string;
-    cover?: string;
-  }
-) => {
+export const updateEducatorProfile = async (id: string, updates: {
+  name?: string; bio?: string; avatar?: string; cover?: string;
+}) => {
+  validateOptionalText(updates.name, 'name', true);
+  for (const field of ['bio', 'avatar', 'cover'] as const) validateOptionalText(updates[field], field);
   const educator = await educatorRepo.updateEducatorById(id, updates);
-  if (!educator) {
-    throw new Error('Educator not found');
-  }
+  if (!educator) throw new Error('Educator not found');
   return educator;
 };
 
 export const discoverEducators = async (search?: string, limit = 20) => {
-  const filter: Record<string, unknown> = {};
-  if (search) filter.name = { $regex: search, $options: 'i' };
-  return educatorRepo.findEducators(filter, limit);
+  if (search !== undefined && typeof search !== 'string') throw new Error('Search must be a string');
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('Limit must be an integer between 1 and 100');
+  return educatorRepo.findEducators(search, limit);
 };
 
 export const followEducator = async (educatorId: string, studentId: string) => {
-  const educator = await educatorRepo.findEducatorById(educatorId);
-  if (!educator) throw new Error('Educator not found');
-
-  const student = await userRepo.findUserById(studentId);
-  if (!student) throw new Error('Only students can follow educators');
-
-  const oid = new mongoose.Types.ObjectId(educatorId);
-  const alreadyFollowing = student.followedEducators?.some((id) => id.equals(oid));
-  if (alreadyFollowing) throw new Error('Already following this educator');
-
-  await userRepo.pushFollowedEducator(studentId, oid);
-  await educatorRepo.incrementFollowers(educatorId, 1);
+  if (!await userRepo.findUserById(studentId)) throw new Error('Only students can follow educators');
+  if (!await educatorRepo.findEducatorById(educatorId)) throw new Error('Educator not found');
+  if (!await followRepo.addFollow(studentId, educatorId)) throw new Error('Already following this educator');
 };
 
 export const unfollowEducator = async (educatorId: string, studentId: string) => {
-  const educator = await educatorRepo.findEducatorById(educatorId);
-  if (!educator) throw new Error('Educator not found');
-
-  const student = await userRepo.findUserById(studentId);
-  if (!student) throw new Error('Only students can unfollow educators');
-
-  const oid = new mongoose.Types.ObjectId(educatorId);
-  const isFollowing = student.followedEducators?.some((id) => id.equals(oid));
-  if (!isFollowing) throw new Error('Not following this educator');
-
-  await userRepo.pullFollowedEducator(studentId, oid);
-  await educatorRepo.incrementFollowers(educatorId, -1);
+  if (!await userRepo.findUserById(studentId)) throw new Error('Only students can unfollow educators');
+  if (!await educatorRepo.findEducatorById(educatorId)) throw new Error('Educator not found');
+  if (!await followRepo.removeFollow(studentId, educatorId)) throw new Error('Not following this educator');
 };

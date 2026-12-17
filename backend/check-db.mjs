@@ -1,17 +1,16 @@
-import dns from 'dns';
-dns.setServers(['8.8.8.8']);
-import dotenv from 'dotenv';
-dotenv.config();
-import mongoose from 'mongoose';
+import { createClient } from './scripts/database.mjs';
 
-await mongoose.connect(process.env.MONGO_URI);
-const users = await mongoose.connection.db.collection('users').find({}).sort({ createdAt: -1 }).limit(3).toArray();
-const educators = await mongoose.connection.db.collection('educators').find({}).sort({ createdAt: -1 }).limit(3).toArray();
-
-console.log('\n=== LATEST USERS ===');
-users.forEach(u => console.log({ name: u.name, email: u.email, streamUserId: u.streamUserId || 'MISSING', streamToken: u.streamToken ? u.streamToken.slice(0,30)+'...' : 'MISSING' }));
-
-console.log('\n=== LATEST EDUCATORS ===');
-educators.forEach(e => console.log({ name: e.name, email: e.email, streamUserId: e.streamUserId || 'MISSING', streamToken: e.streamToken ? e.streamToken.slice(0,30)+'...' : 'MISSING' }));
-
-await mongoose.disconnect();
+const client = createClient();
+try {
+  await client.connect();
+  const counts = await client.query(`SELECT
+    (SELECT count(*)::int FROM users) AS users,
+    (SELECT count(*)::int FROM educator_profiles) AS educators,
+    (SELECT count(*)::int FROM streams) AS streams,
+    (SELECT count(*)::int FROM follows) AS follows,
+    (SELECT count(*)::int FROM stream_viewers) AS viewers,
+    (SELECT count(*)::int FROM notifications) AS notifications`);
+  console.table(counts.rows);
+} finally {
+  await client.end();
+}

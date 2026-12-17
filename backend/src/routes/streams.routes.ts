@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { endStream, getFeed, getStreamById, getStreamToken, getUpcomingStreams, startStream } from '../controllers/streams.controller';
+import { cancelStream, endStream, getFeed, getStreamById, getStreamToken, getUpcomingStreams, startStream } from '../controllers/streams.controller';
 import { protect } from '../middleware/auth.middleware';
 
 const router = Router();
@@ -18,6 +18,7 @@ router.post('/:id/start', protect, startStream);
 
 // POST /streams/:id/end
 router.post('/:id/end', protect, endStream);
+router.post('/:id/cancel', protect, cancelStream);
 
 // GET /streams/:id/token
 router.get('/:id/token', protect, getStreamToken);

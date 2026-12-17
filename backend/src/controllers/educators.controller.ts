@@ -12,7 +12,7 @@ export const discoverEducators = async (req: Request, res: Response): Promise<vo
     );
     res.status(200).json(educators);
   } catch (err: any) {
-    res.status(500).json({ message: err.message });
+    res.status(400).json({ message: err.message });
   }
 };
 
