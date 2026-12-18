@@ -1,0 +1,136 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Majra network: two public application subnets and two isolated RDS subnets; no compute instances, NAT gateways, or load balancers.",
+  "Resources": {
+    "Vpc": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.20.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true,
+        "Tags": [{"Key": "Name", "Value": "majra-vpc"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "InternetGateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {"Tags": [{"Key": "Name", "Value": "majra-igw"}, {"Key": "Project", "Value": "Majra"}]}
+    },
+    "GatewayAttachment": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {"VpcId": {"Ref": "Vpc"}, "InternetGatewayId": {"Ref": "InternetGateway"}}
+    },
+    "PublicSubnetA": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {"Ref": "Vpc"},
+        "CidrBlock": "10.20.0.0/24",
+        "AvailabilityZone": {"Fn::Select": [0, {"Fn::GetAZs": ""}]},
+        "MapPublicIpOnLaunch": true,
+        "Tags": [{"Key": "Name", "Value": "majra-public-a"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "PublicSubnetB": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {"Ref": "Vpc"},
+        "CidrBlock": "10.20.1.0/24",
+        "AvailabilityZone": {"Fn::Select": [1, {"Fn::GetAZs": ""}]},
+        "MapPublicIpOnLaunch": true,
+        "Tags": [{"Key": "Name", "Value": "majra-public-b"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "DatabaseSubnetA": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {"Ref": "Vpc"},
+        "CidrBlock": "10.20.10.0/24",
+        "AvailabilityZone": {"Fn::Select": [0, {"Fn::GetAZs": ""}]},
+        "MapPublicIpOnLaunch": false,
+        "Tags": [{"Key": "Name", "Value": "majra-db-a"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "DatabaseSubnetB": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {"Ref": "Vpc"},
+        "CidrBlock": "10.20.11.0/24",
+        "AvailabilityZone": {"Fn::Select": [1, {"Fn::GetAZs": ""}]},
+        "MapPublicIpOnLaunch": false,
+        "Tags": [{"Key": "Name", "Value": "majra-db-b"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "PublicRouteTable": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {"VpcId": {"Ref": "Vpc"}, "Tags": [{"Key": "Name", "Value": "majra-public-routes"}]}
+    },
+    "PublicInternetRoute": {
+      "Type": "AWS::EC2::Route",
+      "DependsOn": "GatewayAttachment",
+      "Properties": {"RouteTableId": {"Ref": "PublicRouteTable"}, "DestinationCidrBlock": "0.0.0.0/0", "GatewayId": {"Ref": "InternetGateway"}}
+    },
+    "PublicAssociationA": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {"SubnetId": {"Ref": "PublicSubnetA"}, "RouteTableId": {"Ref": "PublicRouteTable"}}
+    },
+    "PublicAssociationB": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {"SubnetId": {"Ref": "PublicSubnetB"}, "RouteTableId": {"Ref": "PublicRouteTable"}}
+    },
+    "DatabaseRouteTable": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {"VpcId": {"Ref": "Vpc"}, "Tags": [{"Key": "Name", "Value": "majra-db-isolated-routes"}]}
+    },
+    "DatabaseAssociationA": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {"SubnetId": {"Ref": "DatabaseSubnetA"}, "RouteTableId": {"Ref": "DatabaseRouteTable"}}
+    },
+    "DatabaseAssociationB": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {"SubnetId": {"Ref": "DatabaseSubnetB"}, "RouteTableId": {"Ref": "DatabaseRouteTable"}}
+    },
+    "LoadBalancerSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Majra HTTP origin for CloudFront; restrict to CloudFront origins during frontend deployment",
+        "VpcId": {"Ref": "Vpc"},
+        "SecurityGroupIngress": [{"IpProtocol": "tcp", "FromPort": 80, "ToPort": 80, "CidrIp": "0.0.0.0/0"}],
+        "Tags": [{"Key": "Name", "Value": "majra-alb-sg"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "BackendSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Majra backend: port 5000 only from the load balancer; no inbound SSH",
+        "VpcId": {"Ref": "Vpc"},
+        "SecurityGroupIngress": [{"IpProtocol": "tcp", "FromPort": 5000, "ToPort": 5000, "SourceSecurityGroupId": {"Fn::GetAtt": ["LoadBalancerSecurityGroup", "GroupId"]}}],
+        "Tags": [{"Key": "Name", "Value": "majra-backend-sg"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "DatabaseSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Majra PostgreSQL: port 5432 only from backend instances",
+        "VpcId": {"Ref": "Vpc"},
+        "SecurityGroupIngress": [{"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "SourceSecurityGroupId": {"Fn::GetAtt": ["BackendSecurityGroup", "GroupId"]}}],
+        "Tags": [{"Key": "Name", "Value": "majra-db-sg"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    },
+    "DatabaseSubnetGroup": {
+      "Type": "AWS::RDS::DBSubnetGroup",
+      "Properties": {
+        "DBSubnetGroupDescription": "Majra private RDS subnets across two Availability Zones",
+        "SubnetIds": [{"Ref": "DatabaseSubnetA"}, {"Ref": "DatabaseSubnetB"}],
+        "Tags": [{"Key": "Name", "Value": "majra-private-db"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    }
+  },
+  "Outputs": {
+    "VpcId": {"Value": {"Ref": "Vpc"}, "Export": {"Name": {"Fn::Sub": "${AWS::StackName}-VpcId"}}},
+    "PublicSubnetIds": {"Value": {"Fn::Join": [",", [{"Ref": "PublicSubnetA"}, {"Ref": "PublicSubnetB"}]]}, "Export": {"Name": {"Fn::Sub": "${AWS::StackName}-PublicSubnetIds"}}},
+    "DatabaseSubnetIds": {"Value": {"Fn::Join": [",", [{"Ref": "DatabaseSubnetA"}, {"Ref": "DatabaseSubnetB"}]]}},
+    "LoadBalancerSecurityGroupId": {"Value": {"Fn::GetAtt": ["LoadBalancerSecurityGroup", "GroupId"]}, "Export": {"Name": {"Fn::Sub": "${AWS::StackName}-LoadBalancerSecurityGroupId"}}},
+    "BackendSecurityGroupId": {"Value": {"Fn::GetAtt": ["BackendSecurityGroup", "GroupId"]}, "Export": {"Name": {"Fn::Sub": "${AWS::StackName}-BackendSecurityGroupId"}}},
+    "DatabaseSecurityGroupId": {"Value": {"Fn::GetAtt": ["DatabaseSecurityGroup", "GroupId"]}, "Export": {"Name": {"Fn::Sub": "${AWS::StackName}-DatabaseSecurityGroupId"}}},
+    "DatabaseSubnetGroupName": {"Value": {"Ref": "DatabaseSubnetGroup"}, "Export": {"Name": {"Fn::Sub": "${AWS::StackName}-DatabaseSubnetGroupName"}}}
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Majra private PostgreSQL database. RDS and its managed Secrets Manager secret consume AWS credits or incur charges.",
+  "Parameters": {
+    "NetworkStackName": {"Type": "String", "Default": "majra-network", "Description": "Existing network stack in the same account and Region"},
+    "DatabaseInstanceClass": {"Type": "String", "Default": "db.t4g.micro", "AllowedValues": ["db.t3.micro", "db.t4g.micro"]}
+  },
+  "Resources": {
+    "Database": {
+      "Type": "AWS::RDS::DBInstance",
+      "DeletionPolicy": "Snapshot",
+      "UpdateReplacePolicy": "Snapshot",
+      "Properties": {
+        "DBInstanceIdentifier": "majra-postgres",
+        "Engine": "postgres",
+        "EngineLifecycleSupport": "open-source-rds-extended-support-disabled",
+        "DBInstanceClass": {"Ref": "DatabaseInstanceClass"},
+        "DBName": "majra",
+        "MasterUsername": "majra_admin",
+        "ManageMasterUserPassword": true,
+        "AllocatedStorage": "20",
+        "StorageType": "gp3",
+        "StorageEncrypted": true,
+        "PubliclyAccessible": false,
+        "MultiAZ": false,
+        "DBSubnetGroupName": {"Fn::ImportValue": {"Fn::Sub": "${NetworkStackName}-DatabaseSubnetGroupName"}},
+        "VPCSecurityGroups": [{"Fn::ImportValue": {"Fn::Sub": "${NetworkStackName}-DatabaseSecurityGroupId"}}],
+        "Port": "5432",
+        "BackupRetentionPeriod": 1,
+        "AutoMinorVersionUpgrade": true,
+        "DeletionProtection": true,
+        "EnablePerformanceInsights": false,
+        "MonitoringInterval": 0,
+        "CopyTagsToSnapshot": true,
+        "Tags": [{"Key": "Name", "Value": "majra-postgres"}, {"Key": "Project", "Value": "Majra"}]
+      }
+    }
+  },
+  "Outputs": {
+    "DatabaseEndpoint": {"Value": {"Fn::GetAtt": ["Database", "Endpoint.Address"]}},
+    "DatabasePort": {"Value": {"Fn::GetAtt": ["Database", "Endpoint.Port"]}},
+    "DatabaseName": {"Value": "majra"},
+    "DatabaseUsername": {"Value": "majra_admin"},
+    "MasterUserSecretArn": {"Value": {"Fn::GetAtt": ["Database", "MasterUserSecret.SecretArn"]}}
+  }
+}
