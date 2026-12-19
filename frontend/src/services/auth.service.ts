@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { AuthResponse, LoginCredentials, StudentRegisterData } from '../types/user.types';
-const API_URL = 'http://localhost:5000/auth';
+import { API_BASE } from './api';
+const API_URL = `${API_BASE}/auth`;
 
 export interface EducatorRegisterData {
   name: string;

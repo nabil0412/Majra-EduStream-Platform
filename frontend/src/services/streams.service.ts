@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE } from './api';
 
-const BASE = 'http://localhost:5000';
+const BASE = API_BASE;
 
 const authHeaders = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },

@@ -7,8 +7,9 @@ import {
 } from '../../services/profile.service';
 import { getMyStreams } from '../../services/streams.service';
 import './EducatorProfile.css';
+import { API_BASE, authHeader } from '../../services/api';
 
-const STATS_API = 'http://localhost:5000/api/educator';
+const STATS_API = `${API_BASE}/educator`;
 
 interface Stream {
   _id: string;
@@ -77,7 +78,7 @@ export default function EducatorProfile() {
       try {
         const [prof, statsRes, myStreams] = await Promise.all([
           getEducatorProfile(educatorId),
-          fetch(`${STATS_API}/stats/${educatorId}`).then(r => r.json()),
+          fetch(`${STATS_API}/stats/${educatorId}`, { headers: authHeader() }).then(r => r.json()),
           getMyStreams(),
         ]);
         setProfile(prof);

@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { getAccessToken } from './auth.service';
+import { API_BASE } from './api';
 
-const API_URL = 'http://localhost:5000/notifications';
+const API_URL = `${API_BASE}/notifications`;
 
 const getAuthHeader = () => ({
   headers: {
@@ -24,10 +25,7 @@ export const getSubscribedEducators = async () => {
   return response.data;
 };
 
-export const createNotificationStream = (): EventSource => {
-  const token = getAccessToken();
-  return new EventSource(`${API_URL}?token=${token}`);
-};
+export const NOTIFICATION_POLL_MS = 30_000;
 
 export interface StoredNotification {
   _id: string;

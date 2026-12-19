@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { API_BASE, authHeader } from '../../services/api';
 
-const API = 'http://localhost:5000/api/educator';
+const API = `${API_BASE}/educator`;
 
 function fmt(n: number) {
   if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
@@ -33,7 +34,7 @@ export default function EducatorAnalytics() {
 
   useEffect(() => {
     if (!educatorId) return;
-    fetch(`${API}/analytics/${educatorId}`)
+    fetch(`${API}/analytics/${educatorId}`, { headers: authHeader() })
       .then((r) => r.json())
       .then(setData);
   }, [educatorId]);

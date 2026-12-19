@@ -1,7 +1,8 @@
 import axios from 'axios';
 import type { Educator } from '../types/educator.types';
+import { API_BASE } from './api';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
+const BASE = API_BASE;
 
 const authHeaders = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
