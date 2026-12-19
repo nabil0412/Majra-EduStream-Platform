@@ -1,6 +1,7 @@
 import * as educatorRepo from '../repositories/educator.repository';
 import * as userRepo from '../repositories/user.repository';
 import * as followRepo from '../repositories/follow.repository';
+import * as snsService from './sns.service';
 import { validateOptionalText } from '../utils/validation.utils';
 
 export const getEducatorProfile = async (id: string) => {
@@ -26,13 +27,18 @@ export const discoverEducators = async (search?: string, limit = 20) => {
 };
 
 export const followEducator = async (educatorId: string, studentId: string) => {
-  if (!await userRepo.findUserById(studentId)) throw new Error('Only students can follow educators');
+  const student = await userRepo.findUserById(studentId);
+  if (!student) throw new Error('Only students can follow educators');
   if (!await educatorRepo.findEducatorById(educatorId)) throw new Error('Educator not found');
   if (!await followRepo.addFollow(studentId, educatorId)) throw new Error('Already following this educator');
+  // Not awaited: the follow is already saved, and SNS problems must not affect it.
+  void snsService.subscribeFollower(educatorId, student);
 };
 
 export const unfollowEducator = async (educatorId: string, studentId: string) => {
-  if (!await userRepo.findUserById(studentId)) throw new Error('Only students can unfollow educators');
+  const student = await userRepo.findUserById(studentId);
+  if (!student) throw new Error('Only students can unfollow educators');
   if (!await educatorRepo.findEducatorById(educatorId)) throw new Error('Educator not found');
   if (!await followRepo.removeFollow(studentId, educatorId)) throw new Error('Not following this educator');
+  void snsService.unsubscribeFollower(educatorId, student);
 };
