@@ -1,25 +1,7 @@
-import { Response } from 'express';
 import * as notificationRepo from '../repositories/notification.repository';
 import * as educatorsService from './educators.service';
 import * as userRepo from '../repositories/user.repository';
 import * as followRepo from '../repositories/follow.repository';
-
-const clients = new Map<string, Response>();
-
-export const addClient = (userId: string, res: Response) => {
-  clients.set(userId, res);
-};
-
-export const removeClient = (userId: string) => {
-  clients.delete(userId);
-};
-
-export const sendNotificationToUser = (userId: string, notification: object) => {
-  const client = clients.get(userId);
-  if (client) {
-    client.write(`data: ${JSON.stringify(notification)}\n\n`);
-  }
-};
 
 export const subscribeToEducator = async (studentId: string, educatorId: string) => {
   // Legacy in-app subscription routes share the same follow relationship.
@@ -42,25 +24,16 @@ export const getSubscribedEducators = async (studentId: string) => {
 /**
  * Inserts one notification per follower when an educator goes live.
  * Best-effort: errors are logged but do not abort the stream-start flow.
- * Also fires the in-memory SSE event for any followers currently connected.
+ * Followers see it by asking /api/notifications/list, so any server can answer.
  */
 export const notifyFollowersStreamStarted = async (params: {
   educatorId: string;
   streamId: string;
   streamTitle: string;
 }) => {
-  const { educatorId, streamId, streamTitle } = params;
+  const { streamId } = params;
   try {
-    const notifications = await notificationRepo.notifyFollowersForStream(streamId);
-    for (const notification of notifications) {
-      sendNotificationToUser(notification.recipient, {
-        type: 'stream-started',
-        educatorId,
-        streamId,
-        title: notification.title,
-        message: notification.message,
-      });
-    }
+    await notificationRepo.notifyFollowersForStream(streamId);
   } catch (err) {
     console.warn('[Notifications] notifyFollowersStreamStarted failed:', err);
   }

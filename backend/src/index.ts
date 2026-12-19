@@ -24,16 +24,19 @@ app.use(cors());
 app.use(helmet());
 app.use(express.json());
 
-// Routes
-app.use('/auth', authRoutes);
-app.use('/educators', educatorsRoutes);
-app.use('/streams', streamsRoutes);
-app.use('/educator/streams', educatorStreamsRoutes);
-app.use('/profile', profileRoutes);
-app.use('/notifications', notificationRoutes);
-app.use('/api/educator', educatorDashboardRoutes);
+// Every real route lives under /api, so CloudFront can send /api/* to the
+// load balancer and everything else to the website files in S3.
+const api = express.Router();
+api.use('/auth', authRoutes);
+api.use('/educators', educatorsRoutes);
+api.use('/streams', streamsRoutes);
+api.use('/educator/streams', educatorStreamsRoutes);
+api.use('/profile', profileRoutes);
+api.use('/notifications', notificationRoutes);
+api.use('/educator', educatorDashboardRoutes);
+app.use('/api', api);
 
-// Health check
+// Health check. The load balancer calls this directly, so it stays outside /api.
 app.get('/', (_req, res) => {
   res.json({ message: 'EduStream API is running' });
 });
