@@ -37,23 +37,6 @@ export const getSubscribedEducators = async (req: AuthRequest, res: Response): P
   }
 };
 
-export const streamNotifications = (req: AuthRequest, res: Response): void => {
-  const userId = req.user?.userId as string;
-
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders();
-
-  res.write(`data: ${JSON.stringify({ type: 'connected', message: 'Connected to notifications' })}\n\n`);
-
-  notificationService.addClient(userId, res);
-
-  req.on('close', () => {
-    notificationService.removeClient(userId);
-  });
-};
-
 // GET /notifications/list — persisted notifications for the current user
 export const listNotifications = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
