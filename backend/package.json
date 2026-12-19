@@ -13,6 +13,7 @@
     "test:auth": "tsx scripts/check-auth.ts",
     "test:profiles": "tsx scripts/check-profiles.ts",
     "test:streams": "tsx scripts/check-streams.ts",
+    "test:sns": "tsx scripts/check-sns.ts",
     "db:seed": "node scripts/seed.mjs"
   },
   "keywords": [],
@@ -20,6 +21,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@aws-sdk/client-sns": "^3.1194.0",
     "@stream-io/node-sdk": "^0.7.57",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",

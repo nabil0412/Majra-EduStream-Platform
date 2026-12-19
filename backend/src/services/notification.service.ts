@@ -2,6 +2,7 @@ import * as notificationRepo from '../repositories/notification.repository';
 import * as educatorsService from './educators.service';
 import * as userRepo from '../repositories/user.repository';
 import * as followRepo from '../repositories/follow.repository';
+import * as snsService from './sns.service';
 
 export const subscribeToEducator = async (studentId: string, educatorId: string) => {
   // Legacy in-app subscription routes share the same follow relationship.
@@ -25,15 +26,21 @@ export const getSubscribedEducators = async (studentId: string) => {
  * Inserts one notification per follower when an educator goes live.
  * Best-effort: errors are logged but do not abort the stream-start flow.
  * Followers see it by asking /api/notifications/list, so any server can answer.
+ * Also sends the SNS email to the educator's confirmed subscribers.
  */
 export const notifyFollowersStreamStarted = async (params: {
   educatorId: string;
   streamId: string;
   streamTitle: string;
 }) => {
-  const { streamId } = params;
+  const { educatorId, streamId } = params;
   try {
-    await notificationRepo.notifyFollowersForStream(streamId);
+    const notifications = await notificationRepo.notifyFollowersForStream(streamId);
+    // The saved alerts above are the source of truth. The email goes out once
+    // per stream, because a second call for the same stream saves no new alerts.
+    if (notifications.length > 0) {
+      void snsService.publishStreamStarted(educatorId, notifications[0].title, notifications[0].message);
+    }
   } catch (err) {
     console.warn('[Notifications] notifyFollowersStreamStarted failed:', err);
   }
