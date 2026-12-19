@@ -1,4 +1,5 @@
 import { Request, Response, Router } from 'express';
+import { AuthRequest, protect } from '../middleware/auth.middleware';
 import * as educatorRepo from '../repositories/educator.repository';
 import * as streamRepo from '../repositories/stream.repository';
 import { HttpError, respondToError } from '../utils/http.utils';
@@ -16,8 +17,19 @@ const legacyStream = (stream: streamRepo.StreamRecord) => ({
   duration: Math.round(stream.durationSeconds / 60), isUpcoming: stream.status === 'scheduled',
 });
 
-router.param('id', (_req, res, next, id) => {
+// Every dashboard route needs a login. This runs before the checks below.
+// Stream details (title, date, educator name) stay open to any logged-in user,
+// like /api/streams/:id. Only the personal figures below are owner-only.
+router.use(protect);
+
+// An educator may only open their own figures, so the id in the address
+// must match the id inside their login token.
+router.param('id', (req: AuthRequest, res, next, id) => {
   if (!isUuid(id)) { res.status(404).json({ message: 'Educator not found' }); return; }
+  if (req.user?.role !== 'educator' || req.user.userId !== id) {
+    res.status(403).json({ message: 'You can only view your own dashboard' });
+    return;
+  }
   next();
 });
 
