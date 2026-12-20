@@ -4,9 +4,10 @@ Majra connects students with educators through live classes. Students can discov
 educators, follow them, and receive in-app alerts when they go live. Educators can
 schedule sessions, broadcast through Stream Video, and view audience analytics.
 
-The application runs locally with PostgreSQL. MongoDB is no longer used; the
-migration starts with a fresh database rather than importing existing MongoDB data.
-AWS deployment is planned and has not yet been completed.
+**Live site:** https://d1yc4dlqiho10m.cloudfront.net
+
+Majra is deployed on AWS in `us-east-1`; see [AWS deployment](#aws-deployment).
+It can also run locally with PostgreSQL. MongoDB is no longer used.
 
 ## Stack
 
@@ -18,6 +19,8 @@ AWS deployment is planned and has not yet been completed.
 | Authentication | bcrypt password hashing and JWT access/refresh tokens |
 | Live video | Stream Video SDK |
 | Image uploads | Cloudinary with an unsigned upload preset |
+| Hosting | AWS: S3, CloudFront, Application Load Balancer, EC2 Auto Scaling, RDS |
+| Email alerts | Amazon SNS |
 
 ## Features
 
@@ -27,10 +30,12 @@ AWS deployment is planned and has not yet been completed.
 - Scheduled, live, completed, and cancelled streams.
 - One stream record shared by the home feed and educator dashboard.
 - Unique student viewer counts; rejoining does not add another viewer.
-- Persisted in-app notifications when a followed educator goes live.
+- Persisted in-app notifications when a followed educator goes live; the page
+  checks for new ones every 30 seconds.
+- Email alerts through Amazon SNS for followers who confirm their address.
 - Educator statistics, stream history, and monthly audience analytics.
 
-Email preferences are stored, but SNS email delivery is not implemented yet.
+Email alerts are off by default and are switched on with `SNS_ALERTS_ENABLED`.
 Cancellation is available through the backend API; the frontend does not yet have
 a cancellation button.
 
@@ -73,7 +78,7 @@ STREAM_API_SECRET=
 ```
 
 **Set `PORT=5000` explicitly:** the current example file uses `3002`, while the
-frontend expects `http://localhost:5000`.
+frontend's dev server forwards `/api` to `http://localhost:5000`.
 
 Generate each JWT secret separately with:
 
@@ -145,6 +150,9 @@ tokens, and database records are not carried over.
 | --- | --- | --- |
 | `STREAM_API_KEY` | `backend/.env` | Stream application key |
 | `STREAM_API_SECRET` | `backend/.env` | Server-side Stream secret |
+| `SNS_ALERTS_ENABLED` | `backend/.env` | Set to `true` to send email alerts; needs AWS access |
+| `AWS_REGION` | `backend/.env` | Region for SNS, `us-east-1` |
+| `SNS_TOPIC_PREFIX` | `backend/.env` | Start of each educator's SNS topic name |
 | `VITE_STREAM_API_KEY` | `frontend/.env` | Same Stream application key used by the backend |
 | `VITE_CLOUDINARY_CLOUD_NAME` | `frontend/.env` | Cloudinary cloud name |
 | `VITE_CLOUDINARY_UPLOAD_PRESET` | `frontend/.env` | Unsigned image-upload preset |
@@ -226,34 +234,52 @@ frontend/
     pages/          Student, educator, authentication, and live-stream screens
     services/       API clients and image uploads
     styles/         Shared styles
+infrastructure/
+  network.json      CloudFormation template for the VPC, subnets, and security groups
+  database.json     CloudFormation template for RDS PostgreSQL
+  config/           Server setup: secrets, systemd service, and deployment notes
+  frontend/         CloudFront function and website deployment notes
 ```
 
-## AWS deployment plan and remaining work
+## AWS deployment
 
-| Part | Planned service |
+Everything runs in `us-east-1` (N. Virginia).
+
+| Part | Service |
 | --- | --- |
-| React website | S3 and CloudFront |
-| Express API | EC2, Application Load Balancer, and Auto Scaling |
-| Database | Private RDS PostgreSQL |
-| Email alerts | SNS |
-| Monitoring | CloudWatch |
-| Live video | Stream Video remains the external provider |
+| React website | Private S3 bucket, delivered by CloudFront |
+| Express API | EC2 instances behind an Application Load Balancer |
+| Scaling | Auto Scaling group with 1 to 3 instances, targeting about 600 requests per minute each |
+| Database | RDS PostgreSQL in private subnets, reachable only from the backend |
+| Email alerts | SNS, with one topic per educator |
+| Passwords and keys | Secrets Manager, read by the servers through an IAM role |
+| Monitoring | CloudWatch, which also triggers the scaling |
+| Live video | Stream Video, an external provider |
 
-The local database migration is complete. Before deployment, the remaining work
-includes AWS networking and RDS provisioning, backend and frontend deployment,
-SNS confirmation/delivery, and a real broadcast test.
+How a request travels:
 
-The following application changes are also pending:
+1. The browser always talks to CloudFront over HTTPS.
+2. Website pages and files come from S3.
+3. Paths under `/api` go to the load balancer, then to an EC2 instance on port 5000.
+4. The instance reads and writes data in RDS on port 5432.
 
-- Replace hardcoded frontend `localhost:5000` addresses with one shared API setting.
-- Standardize backend routes under `/api` for CloudFront routing.
-- Require authentication and educator ownership on dashboard routes, and send
-  the corresponding authorization headers from the frontend.
-- Replace the existing in-memory SSE notification connection with polling for
-  operation across multiple backend instances. The current EventSource helper
-  sends a query token while the backend expects an authorization header.
-- Expose stream cancellation and per-educator email-alert controls in the interface.
+In a load test on 19 December 2026, the group scaled from one instance to three
+and back to one by itself.
 
-Environment files and local database data must stay out of Git. Previously
-committed credentials still need rotation; removing a file does not remove it
-from repository history.
+Setup details are in [`infrastructure/README.md`](infrastructure/README.md)
+(network and database),
+[`infrastructure/config/DEPLOYMENT-NOTES.md`](infrastructure/config/DEPLOYMENT-NOTES.md)
+(backend), and
+[`infrastructure/frontend/DEPLOYMENT-NOTES.md`](infrastructure/frontend/DEPLOYMENT-NOTES.md)
+(website).
+
+### Known limits
+
+- The database has one copy, in one Availability Zone.
+- CloudFront reaches the load balancer over plain HTTP, and the load balancer can
+  still be opened directly.
+- The interface has no button to cancel a stream and no per-educator email setting.
+
+Environment files and local database data must stay out of Git. Removing a file
+does not remove it from repository history, so any credential that was ever
+committed must be replaced.
