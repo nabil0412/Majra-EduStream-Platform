@@ -5,6 +5,7 @@ import {
   getSubscribedEducators,
   listNotifications,
   markAllNotificationsRead,
+  NOTIFICATION_POLL_MS,
   type StoredNotification,
   unsubscribeFromEducator,
 } from '../services/notification.service';
@@ -64,6 +65,7 @@ const Notifications = () => {
 
         // Mark them all as read once viewed
         markAllNotificationsRead().catch(() => {});
+        setError('');
       } catch {
         setError('Failed to load notifications');
       } finally {
@@ -71,6 +73,10 @@ const Notifications = () => {
       }
     };
     fetchAll();
+    // Poll instead of keeping a live connection, so alerts work with any number
+    // of backend servers behind the load balancer.
+    const timer = window.setInterval(fetchAll, NOTIFICATION_POLL_MS);
+    return () => window.clearInterval(timer);
   }, []);
 
   const handleUnsubscribe = async (educatorId: string) => {

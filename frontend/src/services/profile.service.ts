@@ -1,8 +1,9 @@
 import axios from 'axios';
 import type { User } from '../types/user.types';
 import { getAccessToken } from './auth.service';
+import { API_BASE } from './api';
 
-const API_URL = 'http://localhost:5000/profile';
+const API_URL = `${API_BASE}/profile`;
 
 const getAuthHeader = () => ({
   headers: {
@@ -38,7 +39,7 @@ export interface EducatorProfileUpdates {
   cover?: string;
 }
 
-const EDUCATORS_URL = 'http://localhost:5000/educators';
+const EDUCATORS_URL = `${API_BASE}/educators`;
 
 export const getEducatorProfile = async (id: string): Promise<EducatorProfile> => {
   const response = await axios.get(`${EDUCATORS_URL}/profile/${id}`, getAuthHeader());

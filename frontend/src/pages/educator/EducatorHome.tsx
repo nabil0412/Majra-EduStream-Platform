@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMyStreams } from '../../services/streams.service';
+import { API_BASE, authHeader } from '../../services/api';
 
-const API = 'http://localhost:5000/api/educator';
+const API = `${API_BASE}/educator`;
 
 function fmt(n: number) {
   if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
@@ -56,7 +57,7 @@ export default function EducatorHome() {
   const fetchData = () => {
     if (!educatorId) return;
     Promise.all([
-      fetch(`${API}/stats/${educatorId}`).then((r) => r.json()),
+      fetch(`${API}/stats/${educatorId}`, { headers: authHeader() }).then((r) => r.json()),
       getMyStreams(),
     ]).then(([s, streams]) => {
       setStats(s);
