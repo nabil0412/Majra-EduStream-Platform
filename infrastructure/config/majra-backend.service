@@ -1,0 +1,21 @@
+[Unit]
+Description=Majra EduStream backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=majra
+Group=majra
+WorkingDirectory=/opt/majra/backend
+# "+" runs the fetch as root; it only writes /run/majra/backend.env (group-readable by majra)
+ExecStartPre=+/opt/majra/fetch-config.sh
+EnvironmentFile=-/run/majra/backend.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
